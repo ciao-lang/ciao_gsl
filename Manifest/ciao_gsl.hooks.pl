@@ -67,7 +67,7 @@ prepare_bindings :-
         ( auto_install(yes) ->
             % If installed as a third party, add ./third-party/lib
             % to the runtime library search path
-            add_rpath(local_third_party, LinkerOpts1, LinkerOpts2)
+            add_rpath(local_third_party(ciao_gsl), LinkerOpts1, LinkerOpts2)
         ; LinkerOpts2 = LinkerOpts1
         ),
         add_rpath(executable_path, LinkerOpts2, LinkerOpts),
