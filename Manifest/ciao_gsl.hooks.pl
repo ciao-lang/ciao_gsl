@@ -46,7 +46,7 @@ auto_install := ~get_bundle_flag(ciao_gsl:auto_install).
     do_auto_install,
     prepare_bindings.
 
-:- use_module(ciaobld(third_party_install), [auto_install/2]).
+:- use_module(ciaobld(third_party_install), [auto_install/2, third_party_path/2]).
 :- use_module(ciaobld(builder_aux), [add_rpath/3]).
 :- use_module(ciaobld(builder_aux), [update_file_from_clauses/3]).
 :- use_module(ciaobld(builder_aux), [update_stat_config_sh/2]).
@@ -64,15 +64,15 @@ prepare_bindings :-
         S = [(:- include(ciao_gsl(gsl_ciao)))],
         foreign_config_atmlist(ciao_gsl, gsl, 'cflags', CompilerOpts),
         foreign_config_atmlist(ciao_gsl, gsl, 'libs', LinkerOpts1),
+        add_rpath(executable_path, LinkerOpts1, LinkerOpts),
         ( auto_install(yes) ->
-            % If installed as a third party, add ./third-party/lib
-            % to the runtime library search path
-            add_rpath(local_third_party(ciao_gsl), LinkerOpts1, LinkerOpts2)
-        ; LinkerOpts2 = LinkerOpts1
+            % If installed as a third party, ./third-party/lib
+            LibDirs = [~third_party_path(libdir)]
+        ; LibDirs = []
         ),
-        add_rpath(executable_path, LinkerOpts2, LinkerOpts),
         update_file_from_clauses([
             (:- extra_compiler_opts(CompilerOpts)),
+            (:- use_foreign_library_dir(LibDirs)),
             (:- extra_linker_opts(LinkerOpts))
           ], ~bundle_path(ciao_gsl, 'src/gsl_ciao_decl_auto.pl'), _)
     ; normal_message("ignoring GSL interface", []),
