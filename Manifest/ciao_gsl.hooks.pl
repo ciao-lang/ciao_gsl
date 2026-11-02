@@ -42,7 +42,8 @@ third_party_preinstalled(ciao_gsl) :-
 enabled := ~get_bundle_flag(ciao_gsl:enabled).
 auto_install := ~get_bundle_flag(ciao_gsl:auto_install).
 
-'$builder_hook'(prepare_build_bin) :-
+% (hook)
+prepare_build_bin :-
     do_auto_install,
     prepare_bindings.
 
