@@ -14,7 +14,8 @@
 :- use_module(ciaobld(third_party_config), [foreign_config_atmlist/4]).
 :- use_module(library(system), [find_executable/2]).
 
-m_bundle_foreign_config_tool(ciao_gsl, gsl, 'gsl-config').
+% (hook)
+foreign_config_tool(gsl, 'gsl-config').
 
 % Config flags for GSL (third-party component)
 :- third_party_flags([
@@ -24,8 +25,10 @@ m_bundle_foreign_config_tool(ciao_gsl, gsl, 'gsl-config').
     allow_dummy % allow dummy bindings (if enabled=no)
 ]).
 
-third_party_preinstalled(ciao_gsl) :-
-    find_executable(~m_bundle_foreign_config_tool(ciao_gsl, gsl), _).
+% (hook)
+third_party_preinstalled :-
+    (ciao_gsl as bundledef).foreign_config_tool(gsl, Tool),
+    find_executable(Tool, _).
 
 % Specification of GSL (third-party component)
 :- def_third_party(gsl, [
