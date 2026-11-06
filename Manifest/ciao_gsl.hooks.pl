@@ -20,9 +20,7 @@ foreign_config_tool(gsl, 'gsl-config').
 % Config flags for GSL (third-party component)
 :- third_party_flags([
     name("GSL (third party)"), 
-    bindings_name("GSL bindings"),
-    allow_auto_install, % allow auto-installation
-    allow_dummy % allow dummy bindings (if enabled=no)
+    allow_auto_install % allow auto-installation
 ]).
 
 % (hook)
@@ -42,7 +40,6 @@ third_party(gsl) {
     build_system(gnu_build_system).
 }.
 
-enabled := ~get_bundle_flag(ciao_gsl:enabled).
 auto_install := ~get_bundle_flag(ciao_gsl:auto_install).
 
 % (hook)
@@ -62,27 +59,23 @@ do_auto_install :-
     ; true
     ).
 
+% (not called for a disabled bundle)
 prepare_bindings :-
-    ( enabled(yes) ->
-        normal_message("configuring GSL interface", []),
-        S = [(:- include(ciao_gsl(gsl_ciao)))],
-        foreign_config_atmlist(ciao_gsl, gsl, 'cflags', CompilerOpts),
-        foreign_config_atmlist(ciao_gsl, gsl, 'libs', LinkerOpts1),
-        add_rpath(executable_path, LinkerOpts1, LinkerOpts),
-        ( auto_install(yes) ->
-            % If installed as a third party, ./third-party/lib
-            LibDirs = [~third_party_path(libdir)]
-        ; LibDirs = []
-        ),
-        update_file_from_clauses([
-            (:- extra_compiler_opts(CompilerOpts)),
-            (:- use_foreign_library_dir(LibDirs)),
-            (:- extra_linker_opts(LinkerOpts))
-          ], ~bundle_path(ciao_gsl, 'src/gsl_ciao_decl_auto.pl'), _)
-    ; normal_message("ignoring GSL interface", []),
-      LinkerOpts = [],
-      S = [(:- include(ciao_gsl(gsl_ciao_dummy)))]
+    normal_message("configuring GSL interface", []),
+    S = [(:- include(ciao_gsl(gsl_ciao)))],
+    foreign_config_atmlist(ciao_gsl, gsl, 'cflags', CompilerOpts),
+    foreign_config_atmlist(ciao_gsl, gsl, 'libs', LinkerOpts1),
+    add_rpath(executable_path, LinkerOpts1, LinkerOpts),
+    ( auto_install(yes) ->
+        % If installed as a third party, ./third-party/lib
+        LibDirs = [~third_party_path(libdir)]
+    ; LibDirs = []
     ),
+    update_file_from_clauses([
+        (:- extra_compiler_opts(CompilerOpts)),
+        (:- use_foreign_library_dir(LibDirs)),
+        (:- extra_linker_opts(LinkerOpts))
+      ], ~bundle_path(ciao_gsl, 'src/gsl_ciao_decl_auto.pl'), _),
     %
     update_file_from_clauses(S, ~bundle_path(ciao_gsl, 'src/ciao_gsl_auto.pl'), _),
     %
