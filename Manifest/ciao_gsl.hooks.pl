@@ -10,7 +10,7 @@
 :- use_module(library(pathnames), [path_relocate/4, path_concat/3]).
 :- use_module(library(system_extra), [mkpath/1]).
 :- use_module(library(bundle/bundle_paths), [bundle_path/3]).
-:- use_module(ciaobld(third_party_config), [foreign_config_atmlist/4, foreign_dep_use_fallback/1]).
+:- use_module(ciaobld(third_party_config), [foreign_config_atmlist/4, foreign_dep_use_own/1]).
 
 % Config flags for GSL (third-party component)
 :- foreign_dep_flags([
@@ -31,7 +31,7 @@ foreign_dep(gsl) {
 }.
 
 % Our own build of the foreign dependencies (see foreign_mode)
-auto_install(V) :- ( foreign_dep_use_fallback(ciao_gsl) -> V = yes ; V = no ).
+auto_install(V) :- ( foreign_dep_use_own(ciao_gsl) -> V = yes ; V = no ).
 
 % (hook)
 prepare_build_bin :-
