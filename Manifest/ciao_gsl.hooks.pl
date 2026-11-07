@@ -18,18 +18,18 @@
 foreign_config_tool(gsl, 'gsl-config').
 
 % Config flags for GSL (third-party component)
-:- third_party_flags([
+:- foreign_dep_flags([
     name("GSL (third party)"), 
     allow_auto_install % allow auto-installation
 ]).
 
 % (hook)
-third_party_preinstalled :-
+foreign_dep_preinstalled :-
     (ciao_gsl as bundledef).foreign_config_tool(gsl, Tool),
     find_executable(Tool, _).
 
 % Specification of GSL (third-party component)
-third_party(gsl) {
+foreign_dep(gsl) {
     %version('1.16').
     %source_url(tar('http://ftp.gnu.org/gnu/gsl/gsl-1.16.tar.gz')).
     %source_md5("e49a664db13d81c968415cd53f62bc8b").
