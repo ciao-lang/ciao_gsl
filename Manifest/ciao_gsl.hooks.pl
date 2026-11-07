@@ -10,7 +10,7 @@
 :- use_module(library(pathnames), [path_relocate/4, path_concat/3]).
 :- use_module(library(system_extra), [mkpath/1]).
 :- use_module(library(bundle/bundle_paths), [bundle_path/3]).
-:- use_module(ciaobld(third_party_config), [foreign_config_atmlist/4, foreign_dep_use_own/1]).
+:- use_module(ciaobld(foreign_config), [foreign_config_atmlist/4, foreign_dep_use_own/1]).
 
 % Specification of GSL (third-party component)
 foreign_dep(gsl) {
@@ -30,7 +30,7 @@ prepare_build_bin :-
     do_auto_install,
     prepare_bindings.
 
-:- use_module(ciaobld(third_party_install), [auto_install/2, third_party_path/2]).
+:- use_module(ciaobld(foreign_install), [auto_install/2, third_party_path/2]).
 :- use_module(ciaobld(builder_aux), [add_rpath/3]).
 :- use_module(ciaobld(builder_aux), [update_file_from_clauses/3]).
 :- use_module(ciaobld(builder_aux), [update_stat_config_sh/2]).
@@ -39,7 +39,7 @@ prepare_build_bin :-
 do_auto_install :-
     ( foreign_dep_use_own(ciao_gsl:gsl) ->
         normal_message("auto-installing GSL (third party)", []),
-        third_party_install:auto_install(ciao_gsl, gsl)
+        foreign_install:auto_install(ciao_gsl, gsl)
     ; true
     ).
 
