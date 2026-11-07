@@ -12,11 +12,6 @@
 :- use_module(library(bundle/bundle_paths), [bundle_path/3]).
 :- use_module(ciaobld(third_party_config), [foreign_config_atmlist/4, foreign_dep_use_own/1]).
 
-% Config flags for GSL (third-party component)
-:- foreign_dep_flags([
-    name("GSL (third party)")
-]).
-
 % Specification of GSL (third-party component)
 foreign_dep(gsl) {
     config_tool('gsl-config').
@@ -30,9 +25,6 @@ foreign_dep(gsl) {
     build_system(gnu_build_system).
 }.
 
-% Our own build of the foreign dependencies (see foreign_mode)
-auto_install(V) :- ( foreign_dep_use_own(ciao_gsl) -> V = yes ; V = no ).
-
 % (hook)
 prepare_build_bin :-
     do_auto_install,
@@ -43,8 +35,9 @@ prepare_build_bin :-
 :- use_module(ciaobld(builder_aux), [update_file_from_clauses/3]).
 :- use_module(ciaobld(builder_aux), [update_stat_config_sh/2]).
 
+% Our own build of GSL if its choice is own (see its flag gsl.origin)
 do_auto_install :-
-    ( auto_install(yes) -> 
+    ( foreign_dep_use_own(ciao_gsl:gsl) ->
         normal_message("auto-installing GSL (third party)", []),
         third_party_install:auto_install(ciao_gsl, gsl)
     ; true
@@ -57,7 +50,7 @@ prepare_bindings :-
     foreign_config_atmlist(ciao_gsl, gsl, 'cflags', CompilerOpts),
     foreign_config_atmlist(ciao_gsl, gsl, 'libs', LinkerOpts1),
     add_rpath(executable_path, LinkerOpts1, LinkerOpts),
-    ( auto_install(yes) ->
+    ( foreign_dep_use_own(ciao_gsl:gsl) ->
         % If installed as a third party, ./third-party/lib
         LibDirs = [~third_party_path(libdir)]
     ; LibDirs = []
