@@ -11,23 +11,15 @@
 :- use_module(library(system_extra), [mkpath/1]).
 :- use_module(library(bundle/bundle_paths), [bundle_path/3]).
 :- use_module(ciaobld(third_party_config), [foreign_config_atmlist/4, foreign_dep_use_fallback/1]).
-:- use_module(library(system), [find_executable/2]).
-
-% (hook)
-foreign_config_tool(gsl, 'gsl-config').
 
 % Config flags for GSL (third-party component)
 :- foreign_dep_flags([
     name("GSL (third party)")
 ]).
 
-% (hook)
-foreign_dep_preinstalled :-
-    (ciao_gsl as bundledef).foreign_config_tool(gsl, Tool),
-    find_executable(Tool, _).
-
 % Specification of GSL (third-party component)
 foreign_dep(gsl) {
+    config_tool('gsl-config').
     %version('1.16').
     %source_url(tar('http://ftp.gnu.org/gnu/gsl/gsl-1.16.tar.gz')).
     %source_md5("e49a664db13d81c968415cd53f62bc8b").
