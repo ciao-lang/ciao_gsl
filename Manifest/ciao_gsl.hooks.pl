@@ -27,21 +27,14 @@ foreign_dep(gsl) {
 
 % (hook)
 prepare_build_bin :-
-    do_auto_install,
+    % (its own builds of foreign dependencies are installed before, by
+    % the builder)
     prepare_bindings.
 
-:- use_module(ciaobld(foreign_install), [auto_install/2, third_party_path/2]).
+:- use_module(ciaobld(foreign_install), [third_party_path/2]).
 :- use_module(ciaobld(builder_aux), [add_rpath/3]).
 :- use_module(ciaobld(builder_aux), [update_file_from_clauses/3]).
 :- use_module(ciaobld(builder_aux), [update_stat_config_sh/2]).
-
-% Our own build of GSL if its choice is own (see its flag gsl.origin)
-do_auto_install :-
-    ( foreign_dep_use_own(ciao_gsl:gsl) ->
-        normal_message("auto-installing GSL (third party)", []),
-        foreign_install:auto_install(ciao_gsl, gsl)
-    ; true
-    ).
 
 % (not called for a disabled bundle)
 prepare_bindings :-
