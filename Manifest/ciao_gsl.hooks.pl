@@ -8,7 +8,7 @@
 :- use_module(ciaobld(messages_aux), [normal_message/2]).
 
 :- use_module(library(pathnames), [path_relocate/4, path_concat/3]).
-:- use_module(library(system_extra), [mkpath/1]).
+:- use_module(library(system), [mkpath/1]).
 :- use_module(library(bundle/bundle_paths), [bundle_path/3]).
 :- use_module(ciaobld(foreign_config), [foreign_config_atmlist/4, foreign_dep_use_own/1]).
 
